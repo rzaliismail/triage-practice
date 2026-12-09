@@ -80,6 +80,11 @@ async function readBody(request) {
 const defaultLog = (entry) => console.warn(JSON.stringify({ event: "triage_manual_review", ...entry }));
 
 export function createTriageServer({ classify, timeoutMs = TIMEOUT_MS, log = defaultLog } = {}) {
+  // Wrong wiring is a programming error. Without these checks it would look like a
+  // model failure: every request would quietly answer manual_review.
+  if (typeof classify !== "function") throw new TypeError("classify must be a function");
+  if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new RangeError("timeoutMs must be a positive integer");
+
   async function handleTriage(request, response) {
     const text = parseInput(await readBody(request));
     if (text === null) return json(response, 400, { status: "invalid_input" });

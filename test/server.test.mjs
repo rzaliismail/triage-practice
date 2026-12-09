@@ -2,6 +2,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { classify } from "../mock-ai.mjs";
+import { createTriageServer } from "../server-core.mjs";
 import { startServer, post, send } from "../helpers/http.mjs";
 
 const INVALID = { status: "invalid_input" };
@@ -218,5 +219,13 @@ test("a genuine server bug still returns 500, not manual_review", async () => {
     assert.deepEqual(JSON.parse(res.text), { status: "server_error" });
   } finally {
     await s.close();
+  }
+});
+
+test("wrong wiring fails at startup instead of answering manual_review on every request", () => {
+  assert.throws(() => createTriageServer(), /classify must be a function/);
+  assert.throws(() => createTriageServer({ classify: "mock" }), /classify must be a function/);
+  for (const timeoutMs of [Number.NaN, -1, 0, 0.5, "300"]) {
+    assert.throws(() => createTriageServer({ classify, timeoutMs }), /timeoutMs must be a positive integer/, `timeoutMs ${timeoutMs}`);
   }
 });
