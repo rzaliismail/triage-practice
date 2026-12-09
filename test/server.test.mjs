@@ -211,6 +211,18 @@ test("allow-listed GET / and GET /client.mjs are served", async () => {
   assert.match(js.headers.get("content-type"), /javascript/);
 });
 
+// The task requires these hooks to stay. Plain regex checks: no DOM parser without dependencies.
+test("page keeps its hooks: lang=ru, form with #message and a submit button, #result with aria-live", async () => {
+  const page = await (await fetch(`${real.base}/`)).text();
+  assert.match(page, /<html lang="ru">/);
+  const form = page.match(/<form[\s>][\s\S]*?<\/form>/)?.[0] ?? "";
+  assert.match(form, /<textarea[^>]*\sid="message"/, "#message must be inside the form");
+  assert.match(form, /<button[^>]*\stype="submit"/, "the submit button must be inside the form");
+  const result = page.match(/<[a-z]+[^>]*\sid="result"[^>]*>/)?.[0] ?? "";
+  assert.match(result, /\saria-live="polite"/, "#result must keep aria-live");
+  assert.match(page, /from "\/client\.mjs"/, "the page must load the client module");
+});
+
 test("a genuine server bug still returns 500, not manual_review", async () => {
   const s = await startServer({ classify: async () => "nope", log: () => { throw new Error("logger bug"); } });
   try {
