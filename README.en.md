@@ -22,7 +22,7 @@ Built-in Node modules only, no dependencies:
 node --test
 ```
 
-Server tests make real HTTP requests to a server on a temporary port. Client tests use a fake `fetch` and a fake DOM. The whole suite takes about a second.
+Server tests make real HTTP requests to a server on a temporary port. Client tests use a fake `fetch` and a fake DOM. One test starts the real `node server.mjs`. The whole suite takes about a second.
 
 ## Files
 
