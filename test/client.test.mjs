@@ -31,6 +31,14 @@ const MANUAL = { status: "manual_review", topic: null, draft: null };
 const tick = () => new Promise((r) => setImmediate(r));
 const REVIEW_TEXT = "Требуется проверка. Не удалось определить тему и подготовить черновик";
 
+test("starts in the idle state: empty result area and the normal button label", () => {
+  const result = { ownerDocument: {}, children: [{ textContent: "СТАРЫЙ-РЕЗУЛЬТАТ" }], replaceChildren(...n) { this.children = n; } };
+  const button = { textContent: "ДРУГАЯ-НАДПИСЬ" };
+  initializeTriageForm({ form: { addEventListener() {} }, input: { value: "" }, result, button, fetchImpl: () => {} });
+  assert.deepEqual(result.children, []);
+  assert.equal(button.textContent, "Разобрать заявку");
+});
+
 test("success shows Russian label, raw code and the draft", async () => {
   const { fetchImpl, calls } = controlledFetch();
   const ui = setup(fetchImpl);

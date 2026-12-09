@@ -43,6 +43,7 @@ export function initializeTriageForm({ form, input, result, button, fetchImpl = 
   let requestId = 0; // the latest submission owns the UI
   let controller = null;
   const show = (state) => render(state, { result, button });
+  show({ name: "idle" }); // the page starts in a known state, drawn by the same render as every other state
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
