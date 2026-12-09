@@ -116,7 +116,7 @@ export function createTriageServer({ classify, timeoutMs = TIMEOUT_MS, log = def
     try {
       await handleTriage(request, response);
     } catch {
-      json(response, 500, { status: "server_error" });
+      if (!response.headersSent) json(response, 500, { status: "server_error" });
     }
   });
 }

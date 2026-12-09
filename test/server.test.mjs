@@ -123,7 +123,8 @@ test("AC2 draft is trimmed", async () => {
 });
 
 test("AC2 extra properties are dropped and status cannot be overridden", async () => {
-  const evil = JSON.stringify({ ...ok, status: "manual_review", admin: true, __proto__: { x: 1 } });
+  // Raw string: an object literal would turn __proto__ into a prototype and JSON.stringify would drop it.
+  const evil = '{"topic":"delivery","draft":"Черновик","status":"manual_review","admin":true,"__proto__":{"status":"manual_review"}}';
   const s = await startServer({ classify: async () => evil });
   try {
     const res = await send(s.base, "x");

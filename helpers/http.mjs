@@ -13,9 +13,10 @@ export async function startServer(options = {}) {
   return { base, close };
 }
 
-// No Content-Type is set on purpose: the API must not require one.
+// A Buffer body makes fetch send no Content-Type (a string would add text/plain): the API must not require one.
 export async function post(base, rawBody) {
-  const response = await fetch(`${base}/api/triage`, { method: "POST", body: rawBody });
+  const body = rawBody === undefined ? undefined : Buffer.from(rawBody);
+  const response = await fetch(`${base}/api/triage`, { method: "POST", body });
   const text = await response.text();
   return { status: response.status, text, contentType: response.headers.get("content-type") };
 }

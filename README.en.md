@@ -1,6 +1,6 @@
 # Neowise test task: AI assistant for incoming requests
 
-English translation of [README.md](README.md). The Russian README is the original and stays authoritative.
+English translation of [README.md](README.ru.md). The Russian README is the original and stays authoritative.
 
 A manager enters the text of a customer request and gets a topic and a draft reply. The manager reads the result and decides what to send to the customer. Reference time for the task: 45–60 minutes.
 
