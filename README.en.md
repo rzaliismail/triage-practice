@@ -65,3 +65,15 @@ The wait for the model is limited to 300 ms with `AbortSignal.timeout` plus an i
 ## The manager's path on failure
 
 On `manual_review`, a network error, an HTTP error or an unexpected response, the page replaces the whole result area with the message "Требуется проверка. Не удалось определить тему и подготовить черновик. Нужен ручной разбор заявки." ("Review required. Could not determine the topic and prepare a draft. Manual handling of the request is needed."). The previous draft disappears and the request text stays in the field. The most recently submitted request wins (`requestId` plus `AbortController`).
+
+## What could be improved next
+
+None of this is implemented. These are the next steps before working with a real model.
+
+- **Check meaning, not only shape.** The server checks the shape of the model's answer, not its meaning. An answer can pass validation with the wrong topic: the simulator returns `other` for "Сколько стоит?" ("How much does it cost?"). This needs a sampled human check of topics and a "share of wrong topics" metric.
+- **Measure the benefit.** Only failures are logged, and there is no "reply sent" event. The app would need to record when a draft is shown, when the reply is sent and whether it was edited. If managers rewrite most drafts, the assistant does not save time.
+- **A real provider.** Structured model output (JSON Schema) and schema validation instead of the hand-written checks in `validateModelOutput`. Metrics: response time, share of `manual_review`, failure reasons. A circuit breaker if the provider fails often.
+- **Cancelling the model call.** If the browser cancels a request, the server does not notice and waits for the model until the deadline. A provider that ignores the cancellation signal keeps running after the deadline. With a paid provider the call itself must be cancelled.
+- **Prompt injection.** Not solved. The request text is untrusted input for the model. Output validation and the manager reading every draft reduce the risk but do not remove it.
+- **Old draft after the text is edited.** If the manager changes the request text after an answer, the previous draft stays on the page until the next submission. Whether to clear it is a product decision.
+- **Access.** There is no authentication, request-size limit or rate limit. The server listens only on `127.0.0.1`; these are needed before it is reachable over a network.
